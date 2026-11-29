@@ -1,0 +1,1 @@
+ALTER TABLE "SiteSettings" ADD COLUMN "demoMode" BOOLEAN NOT NULL DEFAULT true;

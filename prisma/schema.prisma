@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  sessions     Session[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Session {
+  tokenHash String    @id
+  adminId   String
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model Category {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  image     String     @default("/photos/coffee.jpg")
+  position  Int        @default(0)
+  enabled   Boolean    @default(true)
+  items     MenuItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  image       String
+  price       Int
+  vegetarian  Boolean
+  calories    Int?
+  protein     Int?
+  bestseller  Boolean  @default(false)
+  available   Boolean  @default(true)
+  published   Boolean  @default(false)
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([categoryId])
+}
+
+model Offer {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  image       String
+  startsAt    DateTime
+  endsAt      DateTime
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  image     String
+  caption   String
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  quote       String
+  attribution String
+  demo        Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SiteSettings {
+  demoMode        Boolean  @default(true)
+  id              String   @id @default("site")
+  logo            String   @default("018.")
+  logoImage       String   @default("")
+  heroHeading     String   @default("Good Food. Better Moods.")
+  heroDescription String   @default("Specialty coffee, good food and a little room to slow down.")
+  heroImage       String   @default("/photos/hero.jpg")
+  about           String   @default("018 Café is a place for good coffee, thoughtful food and time well spent.")
+  aboutImage      String   @default("/photos/room.jpg")
+  phone           String   @default("")
+  whatsapp        String   @default("")
+  address         String   @default("")
+  hours           String   @default("")
+  instagram       String   @default("")
+  maps            String   @default("")
+  footer          String   @default("Good food, good coffee, good company.")
+  updatedAt       DateTime @updatedAt
+}
+
+model Enquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RateLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+}
